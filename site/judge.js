@@ -94,17 +94,18 @@ export function describe({ a, h, w, mm }) {
   return { numbers: f, flat, smooth: s, at: [py, px] };
 }
 
-/** Estimate the hidden damage in mm², a careful range, and whether this kind of part is known. */
-export function judge(m, numbers, plies, quasi) {
+/** Estimate the hidden damage in mm², a careful range, and whether this kind of part is known. plate: correction from reference parts of a new plate type. */
+export function judge(m, numbers, plies, quasi, plate) {
   const extra = { plies: plies / 8, quasi, pq: (plies / 8) * quasi };
   const z = m.features.map((n, i) => ((n in extra ? extra[n] : Math.sign(numbers[n]) * Math.log1p(Math.abs(numbers[n]) / m.unit[n])) - m.mean[i]) / m.sd[i]);
-  const d2 = m.train.map((t) => t.reduce((s, v, i) => s + (v - z[i]) ** 2, 0));
+  const far = (t) => t.reduce((s, v, i) => s + (v - z[i]) ** 2, 0), d2 = m.train.map(far);
   const k = d2.map((d) => m.c * Math.exp(-d / (2 * m.l * m.l)));
-  const mean = m.y_mean + m.y_sd * k.reduce((s, v, i) => s + v * m.alpha[i], 0);
+  let mean = m.y_mean + m.y_sd * k.reduce((s, v, i) => s + v * m.alpha[i], 0);
   let less = 0;
   for (let i = 0; i < k.length; i++) { let v = 0; for (let j = 0; j < k.length; j++) v += m.inverse[i][j] * k[j]; less += k[i] * v; }
-  const sd = m.y_sd * Math.sqrt(Math.max(0, m.c + m.noise - less));
-  const distance = d2.map(Math.sqrt).sort((p, q) => p - q).slice(0, 3).reduce((p, q) => p + q) / 3 / m.far;
+  let sd = m.y_sd * Math.sqrt(Math.max(0, m.c + m.noise - less));
+  if (plate) { sd = Math.sqrt(sd * sd + plate.v * mean * mean); mean *= plate.scale; }
+  const distance = d2.concat(plate ? plate.z.map(far) : []).map(Math.sqrt).sort((p, q) => p - q).slice(0, 3).reduce((p, q) => p + q) / 3 / m.far;
   const area = (v) => Math.max(0, v) ** 2;
   return { estimate: area(mean), low: area(mean + sd * m.low), high: area(mean + sd * m.high), distance, unknown: distance > 1 };
 }

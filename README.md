@@ -33,7 +33,29 @@ With a stricter limit of 130 mm² it released 1 of 142 too-damaged parts by mist
 | Shape of the object that hit | 0 | 28 to 45% |
 | Type of plate | 0 | 14 to 29% |
 
-On 14 larger plates from another test standard it released no damaged part, but its estimates were off by 244 mm² on average. A plain rule on depth did better there (115). It is not useful for those plates yet.
+**A new type of plate**
+
+14 larger plates from another test standard have the same dents but much less damage inside, so the estimates were far too high. A few reference plates of the new type, checked by ultrasound first, correct that. The doubt about the correction is added to the range. Averages over 500 random choices, limit 300 mm²:
+
+| Reference plates | Average error | Released by mistake | Good parts released |
+|---|---|---|---|
+| 0 | 244 mm² | 0% | 40% |
+| 1 | 78 mm² | 0% | 66% |
+| 2 | 60 mm² | 0% | 71% |
+| 4 | 52 mm² | 0% | 76% |
+
+This is one new type with 14 plates, only 4 of them too damaged, so it is a promising result and not a proof.
+
+**A neural network instead?** `network.py` trains a small PyTorch network on the whole surface, with the same splits:
+
+| Average error (mm²) | Gaussian process | Neural network | Average of both |
+|---|---|---|---|
+| New impact | 51 | 52 | 49 |
+| New impactor shape | 68 | 77 | 56 |
+| New plate type | 63 | 73 | 61 |
+| Larger plates, no references | 244 | 244 | 243 |
+
+It does not beat the simpler model on its own. The average of both helps most with new impactor shapes. The website keeps the Gaussian process because it also says how sure it is, and it runs in a few lines of JavaScript.
 
 **The model on the website** learned from 163 plates. The other 38 (12 impact conditions, drawn at random) were kept out: average error 46 mm², and 1 of 27 too-damaged parts released at the 130 limit, none at 200, 300 or 500. The method was chosen earlier with all 201 plates, so this is a check of the final model, not a fully independent test.
 
@@ -42,8 +64,8 @@ On 14 larger plates from another test standard it released no damaged part, but 
 1. `measure.py` reads the true damage area from the ultrasound pictures, by colour.
 2. `features.py` turns each surface scan into a few physical numbers: depth, raised edge, volume, slope and the height profile around the hit.
 3. `model.py` estimates the damage with a Gaussian process. The range around it comes from errors on parts it had not seen (conformal prediction). Parts too far from the training data get no opinion.
-4. `compare.py` and `evaluate.py` run the tests above. `train.py` builds the final model for the website.
-5. `site/judge.js` is the same calculation in JavaScript. A test checks that it matches Python on all 14 demo parts.
+4. `compare.py`, `evaluate.py` and `network.py` run the tests above. `train.py` builds the final model for the website.
+5. `site/judge.js` is the same calculation in JavaScript. A test checks that it matches Python on all 15 demo parts.
 
 ## Run it
 
@@ -52,7 +74,7 @@ python -m http.server --directory site
 npm test
 ```
 
-To rebuild from the raw data, download the five sets below, put the averaged scans in `data/`, then run `measure.py`, `features.py`, `evaluate.py` and `train.py`. You need numpy, scipy, pandas, scikit-learn and opencv.
+To rebuild from the raw data, download the five sets below, put the averaged scans in `data/`, then run `measure.py`, `features.py`, `evaluate.py` and `train.py`. You need numpy, scipy, pandas, scikit-learn and opencv, and PyTorch for `network.py`.
 
 ## Known limits
 

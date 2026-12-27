@@ -12,6 +12,9 @@ for (const p of parts) test(`${p.id}: browser and Python agree`, () => {
   for (const [k, v] of Object.entries(numbers)) assert.ok(Math.abs(v - p.expect[k]) <= 1e-3 * Math.abs(p.expect[k]) + 1e-5, `${k}: ${v} instead of ${p.expect[k]}`);
   for (const k of ["estimate", "low", "high"]) assert.ok(Math.abs(j[k] - p.expect[k]) < 1, `${k}: ${j[k]} instead of ${p.expect[k]}`);
   assert.equal(j.unknown, p.expect.unknown);
+  if (!p.with_references) return;
+  const r = judge(model, numbers, p.plies, p.quasi, model.plate);
+  for (const k of ["estimate", "low", "high", "distance"]) assert.ok(Math.abs(r[k] - p.with_references[k]) < 1, `with references, ${k}`);
 });
 
 test("no demo part above the limit is released", () => {

@@ -52,6 +52,8 @@ function drawRange(j, limit, colour) {
 function drawVerdict() {
   const limit = +$("limit").value; $("limitout").textContent = `${limit} mm²`; drawProof(limit);
   if (!now) return;
+  const large = !!now.part.other_standard; $("refs").hidden = !large;
+  now.judged = judge(model, now.surface.numbers, now.part.plies, now.part.quasi, large && $("useplate").checked ? model.plate : null);
   const j = now.judged, v = verdict(j, limit), r = { estimate: Math.round(j.estimate), low: Math.floor(j.low), high: Math.ceil(j.high) };
   $("result").className = `result ${v}`; $("mark").setAttribute("d", MARK[v]); $("word").textContent = t.word[v];
   $("why").textContent = t.why[j.unknown ? "unknown" : v](r, limit);
@@ -104,7 +106,7 @@ function drawPart() {
 
 function check(p, data) {
   const s = describe(data);
-  now = { part: p, data, surface: s, judged: judge(model, s.numbers, p.plies, p.quasi), seen: false }; drawPart();
+  now = { part: p, data, surface: s, seen: false }; drawPart();
 }
 
 async function open(p) {
@@ -138,7 +140,7 @@ function speak() {
 const fail = () => { $("why").textContent = t.loadError; };
 
 $("lang").onclick = () => { location.hash = lang() === "de" ? "en" : "de"; };
-addEventListener("hashchange", speak); $("limit").oninput = drawVerdict;
+addEventListener("hashchange", speak); $("limit").oninput = $("useplate").onchange = drawVerdict;
 const sized = new ResizeObserver(() => { if (now) { drawProfile(now.surface, now.data.w, now.data.mm, now.surface.numbers.depth); drawVerdict(); } });
 ["profile", "range", "chart"].forEach((id) => sized.observe($(id)));
 $("reveal").onclick = () => { now.seen = true; drawPart(); };
@@ -152,7 +154,7 @@ $("form").onsubmit = async (e) => {
 $("print").onclick = () => {
   if (!now) return; const j = now.judged, r = $("report"), put = (tag, s, to = r) => { const e = document.createElement(tag); e.textContent = s; to.append(e); return e; };
   r.replaceChildren(); put("h1", `AeroGate: ${t.report}`); const b = put("table", "");
-  for (const [k, v] of [[t.date, new Date().toLocaleString(lang() === "de" ? "de-DE" : "en-GB")], [t.part, $("partname").textContent], [t.layers, t.info(now.part)], [t.est, j.unknown ? "-" : `${Math.round(j.estimate)} mm² (${Math.floor(j.low)} - ${Math.ceil(j.high)} mm²)`], [t.limit, `${$("limit").value} mm²`], [t.decision, $("word").textContent]]) { const row = put("tr", "", b); put("th", k, row); put("td", v, row); }
+  for (const [k, v] of [[t.date, new Date().toLocaleString(lang() === "de" ? "de-DE" : "en-GB")], [t.part, $("partname").textContent], [t.layers, t.info(now.part)], [t.est, j.unknown ? "-" : `${Math.round(j.estimate)} mm² (${Math.floor(j.low)} - ${Math.ceil(j.high)} mm²)`], ...(now.part.other_standard && $("useplate").checked ? [[t.refsUsed, "4"]] : []), [t.limit, `${$("limit").value} mm²`], [t.decision, $("word").textContent]]) { const row = put("tr", "", b); put("th", k, row); put("td", v, row); }
   put("p", $("why").textContent); const im = put("img", ""); im.src = $("surface").toDataURL(); if (now.seen) put("img", "").src = $("scan").src; put("p", t.demo); put("p", t.sign).className = "sign"; im.decode().finally(() => print());
 };
 

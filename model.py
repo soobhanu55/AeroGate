@@ -9,6 +9,7 @@ from sklearn.preprocessing import StandardScaler
 warnings.filterwarnings("ignore")
 OUT = Path(__file__).parent / "results"
 NOT_INPUT = ("set", "no", "plies", "quasi", "impactor", "energy", "area", "noise", "cond")   # impactor and energy are unknown in real life
+SPREAD = .35   # before any reference part: the scale of a new plate type may well be a third off
 
 def load():
     d = pd.read_csv(OUT / "features.csv", dtype={"no": str})
@@ -39,9 +40,14 @@ class Judge:
         self.gp = new().fit(z, side); self.z = z
         near = [np.sort(np.linalg.norm(z[groups != g] - q, axis=1))[:3].mean() for q, g in zip(z, groups)]
         self.far = np.quantile(near, .98); return self
-    def __call__(self, x):
+    def meet(self, x, side):
+        """A new type of plate: a few reference parts with a known ultrasound result correct the scale. The doubt about the correction (v) stays in the range."""
         z = self.scale.transform(np.asarray(x, float)); m, s = self.gp.predict(z, return_std=True)
-        d = np.sort(np.linalg.norm(z[:, None] - self.z[None], axis=2), axis=1)[:, :3].mean(1)
+        v = 1 / (1 / SPREAD**2 + (m**2 / s**2).sum()); return {"scale": v * (1 / SPREAD**2 + (m * side / s**2).sum()), "v": v, "z": z}
+    def __call__(self, x, plate=None):
+        z = self.scale.transform(np.asarray(x, float)); m, s = self.gp.predict(z, return_std=True); known = self.z
+        if plate: m, s, known = m * plate["scale"], np.sqrt(s**2 + plate["v"] * m**2), np.vstack([known, plate["z"]])
+        d = np.sort(np.linalg.norm(z[:, None] - known[None], axis=2), axis=1)[:, :3].mean(1)
         area = lambda v: v.clip(0) ** 2
         return pd.DataFrame({"estimate": area(m), "low": area(m + s * self.low), "high": area(m + s * self.high), "unknown": d > self.far, "distance": d / self.far})
 
