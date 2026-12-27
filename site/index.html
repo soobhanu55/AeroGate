@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AeroGate: is the part damaged inside?</title>
+<meta name="description" content="Estimates hidden impact damage in carbon fibre plates from a surface scan and says release, hold or ultrasound.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b2545'/%3E%3Cpath d='M5 13h7q4 8 8 0h7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M5 13h7q4 8 8 0h7"/></svg>AeroGate</a>
+  <nav><button id="lang" type="button" lang="de">Deutsch</button></nav>
+</header>
+<main>
+  <section class="intro">
+    <h1 data-t="h1"></h1>
+    <p data-t="lead"></p>
+  </section>
+
+  <section class="bench" aria-label="Inspection">
+    <div class="pick">
+      <h2 data-t="pick"></h2>
+      <div id="parts" role="group"></div>
+      <p class="small" data-t="kept"></p>
+      <details id="own"><summary data-t="own"></summary>
+        <form id="form">
+          <p data-t="ownHelp"></p>
+          <label><span data-t="file"></span><input type="file" id="file" accept=".csv,.txt" required></label>
+          <label><span data-t="step"></span><input type="number" id="step" value="0.0235" min="0.005" max="0.25" step="any" required></label>
+          <label><span data-t="plies"></span><select id="plies"><option>8</option><option>16</option><option selected>24</option></select></label>
+          <label><span data-t="layup"></span><select id="layup"><option value="0" data-t="cross"></option><option value="1" data-t="quasi" selected></option></select></label>
+          <button data-t="check"></button>
+          <p id="problem" role="alert"></p>
+        </form>
+      </details>
+    </div>
+
+    <div class="view">
+      <div class="viewhead"><h2 id="partname"></h2><p id="partinfo"></p></div>
+      <div class="pair">
+        <figure><canvas id="surface" role="img"></canvas><figcaption data-t="surfaceCap"></figcaption></figure>
+        <figure id="inside"><div class="cover"><button id="reveal" type="button" data-t="reveal"></button></div><img id="scan" alt=""><figcaption id="scancap"></figcaption></figure>
+      </div>
+      <figure class="cut"><svg id="profile" role="img"></svg><figcaption data-t="cutCap"></figcaption></figure>
+    </div>
+
+    <div class="result" id="result" aria-live="polite">
+      <p class="stamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="mark"/></svg><strong id="word"></strong></p>
+      <p id="why"></p>
+      <svg id="range" role="img"></svg>
+      <label class="limit"><span data-t="limit"></span><output id="limitout"></output><input type="range" id="limit" min="100" max="600" step="10" value="300"></label>
+      <p class="small" data-t="limitNote"></p>
+      <button id="print" type="button" data-t="print"></button>
+    </div>
+  </section>
+
+  <section class="proof">
+    <h2 data-t="proof"></h2>
+    <p id="score"></p>
+    <div class="chartwrap"><svg id="chart" role="img"></svg><div id="tip" hidden></div></div>
+    <ul class="legend"><li class="k-release" data-t="kRelease"></li><li class="k-other" data-t="kOther"></li><li class="k-miss" data-t="kMiss"></li></ul>
+    <p class="small" data-t="proofNote"></p>
+    <details><summary data-t="tableOpen"></summary><table id="table"></table></details>
+  </section>
+
+  <section class="limits">
+    <h2 data-t="cannot"></h2>
+    <ul><li data-t="c1"></li><li data-t="c2"></li><li data-t="c3"></li><li data-t="c4"></li></ul>
+  </section>
+</main>
+<footer>
+  <p data-t="credit"></p>
+  <p><span data-t="sources"></span> <a href="https://data.mendeley.com/datasets/74t7kcdgkr">C8</a>, <a href="https://data.mendeley.com/datasets/xcmzfsbd9t">C24</a>, <a href="https://data.mendeley.com/datasets/w68dtmpfyf">Q16</a>, <a href="https://data.mendeley.com/datasets/cgtnjyggtm">Q24</a>, <a href="https://data.mendeley.com/datasets/6zt73pcnxv">ASTM</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+  <p data-t="priv"></p>
+  <p>© 2026 Bhanu Prakash</p>
+</footer>
+<section id="report" aria-hidden="true"></section>
+</body>
+</html>
