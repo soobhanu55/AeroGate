@@ -6,6 +6,10 @@ A dropped tool or a hailstone can leave a tiny dent in a carbon fibre part and a
 - **Hold**: even the lowest likely value is above the limit.
 - **Ultrasound**: the surface alone cannot decide, or the part looks unlike anything the model has learned from.
 
+**[Try it: aerogate-inspect.vercel.app](https://aerogate-inspect.vercel.app)**
+
+![The inspector page with a dent of 0.17 mm and the damage below it](docs/page.png)
+
 The website runs the model in the browser. There is no server, and a scan never leaves the computer.
 
 **This is a research demo. It is not certified, it has never seen a real aircraft part, and the size limit is a test value you set yourself. Real limits come from the repair manual.**

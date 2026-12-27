@@ -1,0 +1,7 @@
+data
+docs
+results
+test
+*.py
+__pycache__
+.github
